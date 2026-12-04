@@ -7,7 +7,7 @@
 > `results/figures/`, tables from `results/tables/`.
 
 ## 0. Overview
-- **Student ID:** 29747219
+- **Team:** river-kris (Student id: 29747219)
 - **Primary model:** YOLOv11 (`yolo11s`, 9.4M parameters, 21.7 GFLOPs at 640)
 - **Dataset:** VisDrone-DET (10 classes)
 - **Compute:** Google Colab T4 (baseline) + RTX 3060 laptop, 6 GB (pipeline dev, light runs)
