@@ -7,11 +7,12 @@
 > `results/figures/`, tables from `results/tables/`.
 
 ## 0. Overview
-- **Team:** river-kris (Student id: 29747219)
+- **Team:** individual submission, GitHub `river-kris` (student ID 29747219), who did
+  all of the work: pipeline, training runs, analysis and write-up
 - **Primary model:** YOLOv11 (`yolo11s`, 9.4M parameters, 21.7 GFLOPs at 640)
 - **Dataset:** VisDrone-DET (10 classes)
 - **Compute:** Google Colab T4 (baseline) + RTX 3060 laptop, 6 GB (pipeline dev, light runs)
-- **Repo:** <https://github.com/river-kris/CMPE401-YOLOv11>
+- **Repo:** <https://github.com/river-kris/VisDrone-YOLOv11>
 
 ### Dataset at a glance
 Statistics of the converted YOLO labels (ignored regions and "others" removed):
@@ -244,19 +245,8 @@ the benefit of less overfitting is far too small to make up for it. So the way t
 improve accuracy is to add capacity or input resolution (round 2 below), rather
 than more regularization (Part IV cycle 1).
 
-### Round 2 (optional, not run) — Input resolution (640 vs 960)
-
-> **Status:** designed but not run within the GPU budget; see Future work.
-
-- **Question:** does giving the network more pixels per object (85% of boxes are
-  < 32×32 px at 640) raise mAP, and by how much on small classes?
-- **Controlled variable:** `imgsz` 640 → 960, `yolo11s`, everything else identical.
-  Costs ~2.25× compute per epoch (~9–10 h on a T4).
-
-| Run | Model | imgsz | val mAP@50-95 | val mAP@50 | P | R | test mAP@50-95 |
-|---|---|---|---|---|---|---|---|
-| baseline_s_640 | yolo11s | 640 | 0.225 | 0.385 | 0.516 | 0.396 | 0.186 |
-| exp_s_960 | yolo11s | 960 | | | | | |
+A natural second round, input resolution 640 → 960, is designed but was not run within
+the GPU budget; see [Future work](#future-work-designed-not-run).
 
 ---
 
@@ -338,30 +328,8 @@ cycle 2 (keep mosaic on until the end) and the Part III capacity/resolution
 experiments, which target the real bottleneck. Part III round 1 has since confirmed
 that accuracy is limited by model capacity: a smaller model loses 17% mAP.
 
-### Cycle 2 (not run) — Keep mosaic augmentation to the end (`close_mosaic=0`)
-
-> **Status:** designed but not run within the GPU budget; see Future work. Part V
-> later confirmed the motivating pattern on a fourth run (YOLOv8s's gap also jumps
-> from 0.30 to 0.43 in the last 10 epochs).
-
-- **Baseline for comparison:** `baseline_s_640` (default `close_mosaic=10`).
-- **Hypothesis (from cycle 1):** both runs overfit fastest in the final 10 epochs,
-  exactly when mosaic is switched off. Mosaic acts as a strong data-level regularizer:
-  it makes new compositions and scales for every batch. Keeping it on to the end should
-  stop the late jump in the gap and keep validation loss from rising. The risk is that
-  without a final "clean images" phase, the model is less tuned to un-mosaiced images,
-  which is the format at test time.
-- **Controlled modification:** `close_mosaic` 10 → 0. Everything else identical.
-  ```bash
-  python scripts/train.py --model yolo11s.pt --imgsz 640 --batch 16 --epochs 100 \
-      --name exp_s_640_closemosaic0 --extra close_mosaic=0
-  ```
-
-| Run | Change | val mAP@50-95 | val mAP@50 | val P | val R | test mAP@50-95 | Gap @100 |
-|---|---|---|---|---|---|---|---|
-| baseline_s_640 | — | 0.2247 | 0.3849 | 0.516 | 0.396 | 0.1863 | 0.493 |
-| exp_s_640_closemosaic0 | close_mosaic 0 | | | | | | |
-
+A follow-up cycle 2 (keep mosaic on to the end, `close_mosaic=0`) is designed but was
+not run within the GPU budget; see [Future work](#future-work-designed-not-run).
 
 ---
 
@@ -488,11 +456,20 @@ not run within the free-Colab GPU budget.
   result above points to resolution as the most promising lever: it gives each tiny object
   more pixels on the stride-8 feature map. Expected to gain most on pedestrian, people and
   bicycle, the classes with the highest miss rates. This is also the candidate model for
-  the optional VisDrone test-challenge.
+  the optional VisDrone test-challenge. Only `imgsz` changes (~2.25× compute per epoch):
+  ```bash
+  python scripts/train.py --model yolo11s.pt --imgsz 960 --batch 16 --epochs 100 --name exp_s_960
+  ```
 - **Part IV cycle 2 — keep mosaic to the end** (`close_mosaic=0`, ~4.2 h). All four runs
   show their train/val gap widening fastest in the last 10 epochs, right after mosaic
-  switches off. Keeping mosaic on should remove that jump; the open question is whether
-  the model loses accuracy without a final phase on clean, un-mosaiced images.
+  switches off (e.g. YOLOv8s 0.30 → 0.43). Mosaic acts as a data-level regularizer, so
+  keeping it on should remove that jump; the risk is that without a final phase on clean,
+  un-mosaiced images the model is less tuned to the format seen at test time. Only
+  `close_mosaic` changes (10 → 0):
+  ```bash
+  python scripts/train.py --model yolo11s.pt --imgsz 640 --batch 16 --epochs 100 \
+      --name exp_s_640_closemosaic0 --extra close_mosaic=0
+  ```
 - **Multiple seeds:** repeating key runs with 2–3 seeds would put error bars on the
   ±0.005 differences seen in Part IV and Part V.
 

@@ -11,6 +11,25 @@ improvement cycle, and an optional multi-version YOLO comparison.
 > **Status:** complete. All required parts (I–IV) and the optional Part V are done.
 > Full write-up in [`docs/REPORT.md`](docs/REPORT.md).
 
+## Reproduce in Colab (one click per experiment)
+
+Each notebook is preset for one run in the report: open it, choose **Runtime → Change
+runtime type → GPU (T4)**, and run the cells in order. It clones this repo, downloads and
+converts VisDrone, trains for 100 epochs, and evaluates on val and test-dev. All outputs
+are saved to your Google Drive (`MyDrive/cmpe401_project1/`) after every epoch, so a
+dropped session can resume (see the notebook's instructions).
+
+| # | Part | Experiment | Model | Notebook |
+|---|---|---|---|---|
+| 1 | I | Baseline (`baseline_s_640`) | YOLO11s, 640 px | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/river-kris/VisDrone-YOLOv11/blob/main/notebooks/part1_baseline_yolo11s.ipynb) |
+| 2 | III | Model capacity (`exp_n_640`) | YOLO11n, 640 px | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/river-kris/VisDrone-YOLOv11/blob/main/notebooks/part3_capacity_yolo11n.ipynb) |
+| 3 | IV | Weight decay 0.0005 → 0.001 (`exp_s_640_wd001`) | YOLO11s, 640 px | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/river-kris/VisDrone-YOLOv11/blob/main/notebooks/part4_weight_decay.ipynb) |
+| 4 | V | Multi-version comparison (`compare_v8s_640`) | YOLOv8s, 640 px | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/river-kris/VisDrone-YOLOv11/blob/main/notebooks/part5_compare_yolov8s.ipynb) |
+| 5 | — | Any other setting (edit cell 4) | any | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/river-kris/VisDrone-YOLOv11/blob/main/notebooks/colab_train.ipynb) |
+
+Each run takes about 4 h on a free T4. Run notebook 1 first if you want the other runs
+plotted side by side with the baseline.
+
 ---
 
 ## 1. Objective
@@ -109,7 +128,12 @@ scripts/
   evaluate.py                # val / test-dev metrics
   plot_curves.py             # train-vs-val loss + mAP curves (Part II)
   summarize_runs.py          # comparison tables (Parts III/IV/V)
-notebooks/colab_train.ipynb  # heavy runs on Colab
+notebooks/
+  part1_baseline_yolo11s.ipynb  # one preset Colab notebook per experiment
+  part3_capacity_yolo11n.ipynb  # (see "Reproduce in Colab" above)
+  part4_weight_decay.ipynb
+  part5_compare_yolov8s.ipynb
+  colab_train.ipynb             # general template: set the experiment in cell 4
 results/                     # runs/ (gitignored), figures/ (+ figures/eval/ per-run plots), tables/
 docs/REPORT.md               # graded technical write-up (Parts I–V)
 ```
